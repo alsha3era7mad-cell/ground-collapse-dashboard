@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ground Collapse · لوحة التحكم</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f17;--surface:#24161f;--card:#2c1b26;--line:#45293a;--ink:#fff6e8;--mute:#c9ae9c;--acc:#ffd23f;--accink:#2a1622;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--bad:#ff6b5e;--good:#3ccf8e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#3a2433;border-radius:10px;padding:8px 14px;font-weight:600;min-height:40px}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button.dang{background:transparent;color:var(--bad);border-color:#6a3030}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{background:#170c14;border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);padding:0}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+label.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px}
+.wrap{max-width:1200px;margin:auto;padding:20px clamp(14px,3vw,32px) 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:18px}
+.brand{font:400 30px/1 "Lilita One",sans-serif;color:var(--acc);direction:ltr}
+.brand small{display:block;font:600 14px "IBM Plex Sans Arabic",sans-serif;color:var(--mute);margin-top:4px;direction:rtl}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--accink);border-color:var(--ink)}
+.who{color:var(--mute);font-size:13px;display:flex;gap:8px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;align-content:start}
+.card h2{margin:0;font-size:19px}
+.card h3{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile b{display:block;font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--mute)}
+.muted{color:var(--mute);font-size:13px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{font-size:14px;min-height:1.4em;margin:0}
+.msg.ok{color:var(--good)}.msg.err{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{color:var(--mute);font-weight:600;font-size:13px}
+td.n{font-variant-numeric:tabular-nums;direction:ltr;text-align:end}
+.tbl{overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.stack{display:flex;gap:2px;height:14px;width:100%;min-width:120px;direction:ltr}
+.stack span{display:block;height:100%}
+.stack span:first-child{border-radius:4px 0 0 4px}.stack span:last-child{border-radius:0 4px 4px 0}
+.stack span:only-child{border-radius:4px}
+.empty{color:var(--mute);font-size:14px;padding:18px 0;text-align:center}
+#chart{position:relative}
+#chart svg{display:block;width:100%;height:220px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--accink);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
+.lv-edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.lv-edit .full{grid-column:1/-1}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list li{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.list li div{flex:1}
+.list li p{margin:0;white-space:pre-wrap}
+.list small{color:var(--mute)}
+#login{max-width:400px;margin:10vh auto 0}
+[hidden]{display:none!important}
+.pill{display:inline-block;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:600}
+.pill.on{background:#1f4a35;color:#9ff0c6}.pill.off{background:#3a2433;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Ground Collapse<small>لوحة التحكم</small></div>
+    <nav id="tabs" hidden>
+      <button type="button" data-t="home" aria-pressed="true">نظرة عامة</button>
+      <button type="button" data-t="levels" aria-pressed="false">المراحل</button>
+      <button type="button" data-t="notes" aria-pressed="false">الإشعارات</button>
+      <button type="button" data-t="settings" aria-pressed="false">الإعدادات</button>
+      <button type="button" data-t="players" aria-pressed="false">اللاعبين</button>
+    </nav>
+    <div class="who" id="who" hidden><span id="whoEmail"></span><button type="button" id="out">خروج</button></div>
+  </header>
+
+  <!-- sign in -->
+  <section id="login" class="card" hidden>
+    <h2>تسجيل الدخول</h2>
+    <p class="muted">أول حساب بيدخل هون بيصير هو الأدمن. بعدها ما حدا غيره بيقدر يتحكم.</p>
+    <label>الإيميل<input id="email" type="email" autocomplete="email" dir="ltr"></label>
+    <label>كلمة السر<input id="pass" type="password" autocomplete="current-password" dir="ltr"></label>
+    <div class="row"><button class="pri" type="button" id="signin">دخول</button><button type="button" id="signup">إنشاء حساب</button></div>
+    <p class="msg" id="loginMsg" aria-live="polite"></p>
+  </section>
+
+  <!-- overview -->
+  <section id="home" class="grid" hidden>
+    <div class="row"><label style="width:auto">الفترة<select id="days"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوم</option><option value="90">آخر 90 يوم</option></select></label><button type="button" id="refresh">تحديث</button><p class="msg" id="homeMsg"></p></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="grid g2">
+      <div class="card"><h2>اللاعبين كل يوم</h2><div id="chart"><div class="tip" id="tip"></div></div><p class="muted" id="chartNote"></p></div>
+      <div class="card"><h2>أكتر إشي بيقتل اللاعبين</h2><div class="tbl"><table id="causes"></table></div></div>
+    </div>
+  </section>
+
+  <!-- levels -->
+  <section id="levels" class="grid" hidden>
+    <div class="card">
+      <h2>المراحل</h2>
+      <p class="muted">كيف بيلعبوا الناس بكل مرحلة بالفترة المختارة. كبسة "عدّل" بتفتح صعوبة المرحلة، وأي تغيير بيوصل لكل اللاعبين أول ما يفتحوا اللعبة.</p>
+      <div class="legend"><span><i style="background:var(--s1)"></i>ربح</span><span><i style="background:var(--s2)"></i>خبط بإشي</span><span><i style="background:var(--s3)"></i>وقع بحفرة</span><span><i style="background:var(--s4)"></i>لحقه الانهيار</span></div>
+      <div class="tbl"><table id="lvTable"></table></div>
+    </div>
+  </section>
+
+  <!-- notifications -->
+  <section id="notes" class="grid g2" hidden>
+    <div class="card">
+      <h2>إشعار جديد لكل اللاعبين</h2>
+      <label>العنوان<input id="nTitle" maxlength="80" dir="auto" placeholder="مثلاً: مرحلة جديدة!"></label>
+      <label>النص<textarea id="nBody" rows="4" maxlength="500" dir="auto" placeholder="اكتب الإشعار هون"></textarea></label>
+      <div class="row"><button class="pri" type="button" id="nSend">ابعت</button></div>
+      <p class="msg" id="nMsg" aria-live="polite"></p>
+      <p class="muted">اللعبة بتعرض آخر إشعار للاعب أول ما يفتحها. وإشعارات الموبايل الحقيقية بتشتغل لما تصير اللعبة تطبيق.</p>
+    </div>
+    <div class="card"><h2>الإشعارات اللي انبعتت</h2><ul class="list" id="nList"></ul></div>
+  </section>
+
+  <!-- settings -->
+  <section id="settings" class="grid g2" hidden>
+    <div class="card">
+      <h2>رسالة فوق اللعبة</h2>
+      <label class="chk"><input type="checkbox" id="bOn"> اعرض الرسالة</label>
+      <label>النص<input id="bText" maxlength="160" dir="auto"></label>
+      <div class="row"><button class="pri" type="button" data-save="banner">احفظ</button></div><p class="msg" id="banner-msg"></p>
+    </div>
+    <div class="card">
+      <h2>وضع الصيانة</h2>
+      <p class="muted">إذا شغلته، اللعبة بتسكر وبتعرض رسالتك بدل ما يلعبوا.</p>
+      <label class="chk"><input type="checkbox" id="mOn"> سكّر اللعبة للصيانة</label>
+      <label>الرسالة<input id="mText" maxlength="160" dir="auto"></label>
+      <div class="row"><button class="pri" type="button" data-save="maintenance">احفظ</button></div><p class="msg" id="maintenance-msg"></p>
+    </div>
+    <div class="card">
+      <h2>مدة القوى (بالثواني)</h2>
+      <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <label>الطيران<input type="number" id="pFly" min="1" max="60"></label>
+        <label>التيربو<input type="number" id="pTurbo" min="1" max="60"></label>
+        <label>السكوتر<input type="number" id="pScooter" min="1" max="120"></label>
+        <label>المغناطيس<input type="number" id="pMagnet" min="1" max="60"></label>
+      </div>
+      <div class="row"><button class="pri" type="button" data-save="powerups">احفظ</button></div><p class="msg" id="powerups-msg"></p>
+    </div>
+  </section>
+
+  <!-- players -->
+  <section id="players" class="grid" hidden>
+    <div class="card">
+      <h2>آخر اللاعبين</h2>
+      <p class="muted">اللاعبين ما إلهم أسماء لحد ما نضيف تسجيل الدخول باللعبة. كل لاعب إله رقم خاص بجهازه.</p>
+      <div class="tbl"><table id="plTable"></table></div>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+// The database. The key below is the public "publishable" key: it is meant to be in web pages,
+// and the database rules decide what it may do (anyone reads settings; only the admin changes them).
+const SUPABASE_URL = 'https://gtwuapvyqhfyyiatlzib.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_1nfLE9w-f6auJO6fEZ1uwg_ADI9YbpS';
+
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) e.append(k); return e; };
+const fmt = n => Number(n || 0).toLocaleString('ar');
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+const flash = (id, text, ok) => { const m = $(id); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err'); clearTimeout(m._t); m._t = setTimeout(() => { m.textContent = ''; }, 5000); };
+const CAUSE = {rock:'صخرة', cactus:'صبار', cone:'قمع', car:'سيارة', truck:'شاحنة', deer:'غزال', boar:'خنزير بري', log:'جذع شجرة', snake:'أفعى', rhino:'وحيد قرن',
+  snowman:'رجل تلج', snowball:'كرة تلج', icespike:'شوك تلج', crab:'سلطعون', castle:'قلعة رمل', frog:'ضفدع', tiger:'نمر', scorpion:'عقرب', block:'حجر', cow:'بقرة',
+  hay:'قش', chicken:'جاجة', croc:'تمساح', stump:'جذع', fireball:'كرة نار', lavarock:'صخرة حمم', bear:'دب', penguin:'بطريق', iceblock:'مكعب تلج', wolf:'ذيب',
+  pumpkin:'يقطينة', ghost:'شبح', rover:'مركبة فضاء', blob:'سلايم'};
+const cname = c => CAUSE[c] || c || '—';
+
+let sb, stats = null, levels = [];
+
+async function boot() {
+  // window.__sb lets the tests swap in a stand-in database
+  sb = window.__sb || (await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')).createClient(SUPABASE_URL, SUPABASE_KEY);
+  const {data: {session}} = await sb.auth.getSession();
+  session ? enter(session) : showLogin();
+  sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_OUT') showLogin(); });
+}
+
+function showLogin() {
+  $('login').hidden = false; $('tabs').hidden = true; $('who').hidden = true;
+  for (const s of ['home', 'levels', 'notes', 'settings', 'players']) $(s).hidden = true;
+}
+
+async function enter(session) {
+  const {data: ok, error} = await sb.rpc('claim_admin');
+  if (error || !ok) { showLogin(); flash('loginMsg', 'هاد الحساب مش أدمن. بس الحساب الأول اللي دخل بيقدر يتحكم.', false); await sb.auth.signOut(); return; }
+  $('login').hidden = true; $('tabs').hidden = false; $('who').hidden = false;
+  $('whoEmail').textContent = session.user.email || '';
+  tab('home');
+}
+
+$('signin').onclick = async () => {
+  const email = $('email').value.trim(), password = $('pass').value;
+  if (!email || !password) return flash('loginMsg', 'اكتب الإيميل وكلمة السر.', false);
+  const {data, error} = await sb.auth.signInWithPassword({email, password});
+  if (error) return flash('loginMsg', /confirm/i.test(error.message) ? 'لازم تأكد إيميلك أول: افتح الرسالة اللي وصلتك واكبس الرابط.' : 'الإيميل أو كلمة السر غلط.', false);
+  enter(data.session);
+};
+$('signup').onclick = async () => {
+  const email = $('email').value.trim(), password = $('pass').value;
+  if (!email || password.length < 8) return flash('loginMsg', 'اكتب إيميل، وكلمة سر 8 حروف أو أكتر.', false);
+  const {data, error} = await sb.auth.signUp({email, password});
+  if (error) return flash('loginMsg', 'ما زبط إنشاء الحساب: ' + error.message, false);
+  if (data.session) enter(data.session);
+  else flash('loginMsg', 'انعمل الحساب. افتح إيميلك واكبس رابط التأكيد، وبعدين ارجع اكبس "دخول".', true);
+};
+$('out').onclick = () => sb.auth.signOut();
+
+/* ---------- tabs ---------- */
+function tab(t) {
+  for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.t === t);
+  for (const s of ['home', 'levels', 'notes', 'settings', 'players']) $(s).hidden = s !== t;
+  ({home: loadStats, levels: loadLevels, notes: loadNotes, settings: loadSettings, players: loadPlayers})[t]();
+}
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) tab(b.dataset.t); };
+
+/* ---------- overview ---------- */
+async function getStats() {
+  const {data, error} = await sb.rpc('dash_stats', {p_days: +$('days').value});
+  if (error) { flash('homeMsg', 'ما قدرت أجيب الإحصائيات: ' + error.message, false); return null; }
+  return stats = data;
+}
+async function loadStats() {
+  const s = await getStats(); if (!s) return;
+  const T = [['كل اللاعبين', s.players], ['لاعبين جداد', s.new_players], ['لعبوا اليوم', s.active_today], ['لعبوا آخر 7 أيام', s.active_7d],
+    ['محاولات', s.runs], ['نسبة الربح', pct(s.wins, s.runs)], ['دهب انجمع', s.coins]];
+  $('tiles').replaceChildren(...T.map(([k, v]) => el('div', {className: 'tile'}, el('b', {textContent: typeof v === 'string' ? v : fmt(v)}), el('span', {textContent: k}))));
+  drawChart(s.daily || []);
+  const cs = s.causes || [];
+  $('causes').replaceChildren(el('tr', {}, el('th', {textContent: 'الشي'}), el('th', {textContent: 'كم مرة'})),
+    ...(cs.length ? cs.map(c => el('tr', {}, el('td', {textContent: cname(c.cause)}), el('td', {className: 'n', textContent: fmt(c.n)})))
+      : [el('tr', {}, el('td', {colSpan: 2, className: 'empty', textContent: 'ما في بيانات لسا.'}))]));
+}
+$('days').onchange = () => tab([...$('tabs').children].find(b => b.getAttribute('aria-pressed') === 'true').dataset.t);
+$('refresh').onclick = loadStats;
+
+// daily players: one series, so one colour and no legend; hover shows the exact numbers
+function drawChart(days) {
+  const box = $('chart'), tip = $('tip');
+  box.querySelector('svg')?.remove();
+  const total = days.reduce((a, d) => a + d.players, 0);
+  $('chartNote').textContent = total ? '' : 'لسا ما لعب حدا بهالفترة. الأرقام بتبين أول ما تنربط اللعبة.';
+  const W = 600, H = 220, pl = 34, pb = 26, pt = 10, n = Math.max(1, days.length);
+  const max = Math.max(4, ...days.map(d => d.players));
+  const step = Math.ceil(max / 4), top = step * 4, bw = (W - pl - 8) / n;
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'عدد اللاعبين كل يوم');
+  svg.style.direction = 'ltr';
+  const add = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
+  for (let i = 0; i <= 4; i++) {
+    const y = pt + (H - pt - pb) * (1 - i / 4);
+    add('line', {x1: pl, x2: W - 4, y1: y, y2: y, stroke: '#45293a', 'stroke-width': 1});
+    add('text', {x: pl - 6, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#c9ae9c'}).textContent = step * i;
+  }
+  days.forEach((d, i) => {
+    const h = (H - pt - pb) * d.players / top, x = pl + i * bw + 1, w = Math.max(2, bw - 2);
+    if (h > 0) add('path', {d: `M${x},${H - pb} V${H - pb - h + Math.min(4, h)} q0,-${Math.min(4, h)} ${Math.min(4, w / 2)},-${Math.min(4, h)} H${x + w - Math.min(4, w / 2)} q${Math.min(4, w / 2)},0 ${Math.min(4, w / 2)},${Math.min(4, h)} V${H - pb} Z`, fill: 'var(--s1)'});
+    const hit = add('rect', {x: pl + i * bw, y: pt, width: bw, height: H - pt - pb, fill: 'transparent'});
+    const show = () => { const r = box.getBoundingClientRect(), s = r.width / W; tip.style.display = 'block'; tip.style.left = (pl + i * bw + bw / 2) * s + 'px'; tip.style.top = (H - pb - h) * s * (220 / (H * s)) + 'px';
+      tip.textContent = `${new Date(d.day).toLocaleDateString('ar', {day: 'numeric', month: 'short'})}: ${fmt(d.players)} لاعب · ${fmt(d.runs)} محاولة`; };
+    hit.addEventListener('pointerenter', show); hit.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+    if (i % Math.ceil(n / 6) === 0) add('text', {x: pl + i * bw + bw / 2, y: H - 8, 'text-anchor': 'middle', 'font-size': 11, fill: '#c9ae9c'}).textContent = new Date(d.day).toLocaleDateString('en', {day: 'numeric', month: 'numeric'});
+  });
+  box.prepend(svg);
+}
+
+/* ---------- levels ---------- */
+const FIELDS = [['speed', 'سرعة الجري', 150, 900, 1], ['ramp', 'زيادة السرعة لآخر المرحلة', 0, 400, 1], ['chase', 'سرعة الانهيار (من سرعة الجري)', 0.5, 1.2, 0.01],
+  ['obstacles', 'كمية العوائق (0 لـ 1.5)', 0, 1.5, 0.01], ['animal_speed', 'سرعة الحيوانات والسيارات (×)', 0.3, 3, 0.05], ['length', 'طول المرحلة', 100, 800, 1],
+  ['max_gap', 'أكبر حفرة (مربعات)', 1, 6, 1], ['gap_bias', 'الحفر الكبيرة (0 لـ 1)', 0, 1, 0.05], ['run_min', 'أقصر أرض آمنة', 2, 15, 1], ['run_max', 'أطول أرض آمنة', 2, 20, 1],
+  ['powerups', 'عدد القوى', 0, 10, 1]];
+async function loadLevels() {
+  const [{data, error}, s] = await Promise.all([sb.from('levels').select('*').order('n'), stats ? Promise.resolve(stats) : getStats()]);
+  if (error) return;
+  levels = data;
+  const per = Object.fromEntries((s?.levels || []).map(x => [x.n, x]));
+  const head = el('tr', {}, ...['#', 'المرحلة', 'شغالة', 'محاولات', 'لاعبين', 'ربح', 'كيف خلصت المحاولات', 'لوين بيوصلوا', 'أكتر إشي بيقتل', ''].map(t => el('th', {textContent: t})));
+  const rows = [];
+  for (const L of levels) {
+    const p = per[L.n] || {tries: 0, wins: 0, crash: 0, hole: 0, caught: 0, players: 0, progress: 0};
+    const bar = el('div', {className: 'stack', title: `ربح ${p.wins} · خبط ${p.crash} · حفرة ${p.hole} · الانهيار ${p.caught}`});
+    for (const [k, c] of [['wins', 's1'], ['crash', 's2'], ['hole', 's3'], ['caught', 's4']]) if (p[k]) bar.append(el('span', {style: `flex:${p[k]};background:var(--${c})`}));
+    if (!p.tries) bar.append(el('span', {style: 'flex:1;background:#3a2433'}));
+    const edit = el('button', {type: 'button', textContent: 'عدّل'});
+    const tr = el('tr', {}, el('td', {className: 'n', textContent: L.n + 1}), el('td', {textContent: L.name}),
+      el('td', {}, el('span', {className: 'pill ' + (L.enabled ? 'on' : 'off'), textContent: L.enabled ? 'شغالة' : 'مسكرة'})),
+      el('td', {className: 'n', textContent: fmt(p.tries)}), el('td', {className: 'n', textContent: fmt(p.players)}),
+      el('td', {className: 'n', textContent: pct(p.wins, p.tries)}), el('td', {}, bar),
+      el('td', {className: 'n', textContent: p.tries ? Math.round(p.progress * 100) + '%' : '—'}), el('td', {textContent: cname(p.cause)}), el('td', {}, edit));
+    const form = el('tr', {hidden: true}, el('td', {colSpan: 10}, editor(L)));
+    edit.onclick = () => { form.hidden = !form.hidden; edit.textContent = form.hidden ? 'عدّل' : 'سكّر'; };
+    rows.push(tr, form);
+  }
+  $('lvTable').replaceChildren(head, ...rows);
+}
+function editor(L) {
+  const box = el('div', {className: 'lv-edit'}), inputs = {};
+  const en = el('input', {type: 'checkbox', checked: L.enabled}); inputs.enabled = en;
+  box.append(el('label', {className: 'chk full'}, en, ' المرحلة شغالة'));
+  for (const [k, label, min, max, step] of FIELDS) {
+    const i = el('input', {type: 'number', min, max, step, value: L[k], dir: 'ltr'}); inputs[k] = i;
+    box.append(el('label', {}, label, i));
+  }
+  const save = el('button', {type: 'button', className: 'pri', textContent: 'احفظ'}), msg = el('p', {className: 'msg'});
+  msg.id = 'lvmsg' + L.n;
+  save.onclick = async () => {
+    const v = {enabled: inputs.enabled.checked, updated_at: new Date().toISOString()};
+    for (const [k, , min, max] of FIELDS) { const x = +inputs[k].value; if (!Number.isFinite(x) || x < min || x > max) return flash(msg.id, `القيمة لازم تكون بين ${min} و ${max}.`, false); v[k] = x; }
+    if (v.run_min > v.run_max) return flash(msg.id, 'أقصر أرض آمنة لازم تكون أقل من أطولها.', false);
+    save.disabled = true;
+    const {error} = await sb.from('levels').update(v).eq('n', L.n);
+    save.disabled = false;
+    if (error) return flash(msg.id, 'ما انحفظ: ' + error.message, false);
+    Object.assign(L, v); flash(msg.id, 'انحفظ ✓ بيوصل للاعبين أول ما يفتحوا اللعبة.', true);
+  };
+  box.append(el('div', {className: 'row full'}, save, msg));
+  return box;
+}
+
+/* ---------- notifications ---------- */
+async function loadNotes() {
+  const {data, error} = await sb.from('notifications').select('*').order('created_at', {ascending: false}).limit(50);
+  if (error) return;
+  $('nList').replaceChildren(...(data.length ? data.map(n => {
+    const del = el('button', {type: 'button', className: 'dang', textContent: 'احذف'});
+    del.onclick = async () => { del.disabled = true; const {error} = await sb.from('notifications').delete().eq('id', n.id); if (error) del.disabled = false; else loadNotes(); };
+    return el('li', {}, el('div', {}, n.title ? el('b', {textContent: n.title, dir: 'auto'}) : '', el('p', {textContent: n.body, dir: 'auto'}),
+      el('small', {textContent: new Date(n.created_at).toLocaleString('ar')})), del);
+  }) : [el('li', {}, el('p', {className: 'muted', textContent: 'ما انبعت ولا إشعار لسا.'}))]));
+}
+$('nSend').onclick = async () => {
+  const title = $('nTitle').value.trim(), body = $('nBody').value.trim();
+  if (!body) return flash('nMsg', 'اكتب نص الإشعار.', false);
+  $('nSend').disabled = true;
+  const {error} = await sb.from('notifications').insert({title, body});
+  $('nSend').disabled = false;
+  if (error) return flash('nMsg', 'ما انبعت: ' + error.message, false);
+  $('nTitle').value = ''; $('nBody').value = ''; flash('nMsg', 'انبعت ✓', true); loadNotes();
+};
+
+/* ---------- settings ---------- */
+let cfg = {};
+async function loadSettings() {
+  const {data, error} = await sb.from('app_config').select('key,value');
+  if (error) return;
+  cfg = Object.fromEntries(data.map(r => [r.key, r.value]));
+  const b = cfg.banner || {}, m = cfg.maintenance || {}, p = cfg.powerups || {};
+  $('bOn').checked = !!b.on; $('bText').value = b.text || '';
+  $('mOn').checked = !!m.on; $('mText').value = m.text || '';
+  $('pFly').value = p.fly ?? 10; $('pTurbo').value = p.turbo ?? 5; $('pScooter').value = p.scooter ?? 30; $('pMagnet').value = p.magnet ?? 10;
+}
+const READ = {
+  banner: () => ({on: $('bOn').checked, text: $('bText').value.trim()}),
+  maintenance: () => ({on: $('mOn').checked, text: $('mText').value.trim()}),
+  powerups: () => ({fly: +$('pFly').value, turbo: +$('pTurbo').value, scooter: +$('pScooter').value, magnet: +$('pMagnet').value})
+};
+for (const b of document.querySelectorAll('[data-save]')) b.onclick = async () => {
+  const key = b.dataset.save, value = READ[key]();
+  if (key === 'powerups' && Object.values(value).some(v => !(v >= 1 && v <= 120))) return flash(key + '-msg', 'كل مدة لازم تكون بين 1 و 120 ثانية.', false);
+  b.disabled = true;
+  const {error} = await sb.from('app_config').upsert({key, value, updated_at: new Date().toISOString()});
+  b.disabled = false;
+  flash(key + '-msg', error ? 'ما انحفظ: ' + error.message : 'انحفظ ✓', !error);
+};
+
+/* ---------- players ---------- */
+async function loadPlayers() {
+  const {data, error} = await sb.from('players').select('*').order('last_seen', {ascending: false}).limit(100);
+  if (error) return;
+  const head = el('tr', {}, ...['اللاعب', 'الجهاز', 'أول مرة', 'آخر مرة', 'مرات الفتح'].map(t => el('th', {textContent: t})));
+  $('plTable').replaceChildren(head, ...(data.length ? data.map(p => el('tr', {},
+    el('td', {className: 'n', textContent: '#' + p.id.slice(0, 8)}), el('td', {textContent: p.platform || '—'}),
+    el('td', {textContent: new Date(p.first_seen).toLocaleDateString('ar')}), el('td', {textContent: new Date(p.last_seen).toLocaleString('ar')}),
+    el('td', {className: 'n', textContent: fmt(p.sessions)})))
+    : [el('tr', {}, el('td', {colSpan: 5, className: 'empty', textContent: 'ما في لاعبين لسا. بيبينوا أول ما تنربط اللعبة.'}))]));
+}
+
+boot().catch(e => { showLogin(); flash('loginMsg', 'ما قدرت أتصل بقاعدة البيانات. تأكد من الإنترنت وجرب كمان مرة.', false); console.error(e); });
+</script>
+</body>
+</html>
